@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Quiz Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input, button, select {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+
+    .options input {
+      width: 98%;
+      margin-bottom: 8px;
+    }
+
+    button {
+      background: #007bff;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .question {
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    .result {
+      font-size: 20px;
+      text-align: center;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 Create Your Quiz</h1>
+    
+    <!-- Step 1: Input Questions -->
+    <div id="setup">
+      <label>Question:</label>
+      <input type="text" id="qText" placeholder="Enter question">
+
+      <div class="options">
+        <input type="text" id="opt1" placeholder="Option 1">
+        <input type="text" id="opt2" placeholder="Option 2">
+        <input type="text" id="opt3" placeholder="Option 3">
+        <input type="text" id="opt4" placeholder="Option 4">
+      </div>
+
+      <label>Correct Answer:</label>
+      <select id="correct">
+        <option value="0">Option 1</option>
+        <option value="1">Option 2</option>
+        <option value="2">Option 3</option>
+        <option value="3">Option 4</option>
+      </select>
+
+      <button onclick="addQuestion()">Add Question</button>
+      <button onclick="startQuiz()">Start Quiz</button>
+
+      <p id="qList"></p>
+    </div>
+
+    <!-- Step 2: Play Quiz -->
+    <div id="quiz" style="display:none;">
+      <div class="question" id="question"></div>
+      <div id="options"></div>
+      <button id="nextBtn">Next</button>
+    </div>
+
+    <!-- Result -->
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    let quizData = [];
+    let currentQ = 0, score = 0;
+
+    function addQuestion() {
+      const qText = document.getElementById("qText").value;
+      const opt1 = document.getElementById("opt1").value;
+      const opt2 = document.getElementById("opt2").value;
+      const opt3 = document.getElementById("opt3").value;
+      const opt4 = document.getElementById("opt4").value;
+      const correct = document.getElementById("correct").value;
+
+      if (!qText || !opt1 || !opt2 || !opt3 || !opt4) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      quizData.push({
+        question: qText,
+        options: [opt1, opt2, opt3, opt4],
+        answer: [opt1, opt2, opt3, opt4][correct]
+      });
+
+      document.getElementById("qList").innerText = quizData.length + " question(s) added!";
+      
+      // clear inputs
+      document.getElementById("qText").value = "";
+      document.getElementById("opt1").value = "";
+      document.getElementById("opt2").value = "";
+      document.getElementById("opt3").value = "";
+      document.getElementById("opt4").value = "";
+    }
+
+    function startQuiz() {
+      if (quizData.length === 0) {
+        alert("Add at least one question!");
+        return;
+      }
+      document.getElementById("setup").style.display = "none";
+      document.getElementById("quiz").style.display = "block";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = quizData[currentQ];
+      document.getElementById("question").textContent = q.question;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach(opt => {
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="option" value="${opt}"> ${opt}<br>`;
+        optionsDiv.appendChild(label);
+      });
+    }
+
+    function getSelectedOption() {
+      const options = document.querySelectorAll('input[name="option"]');
+      let selected;
+      options.forEach(opt => {
+        if (opt.checked) selected = opt.value;
+      });
+      return selected;
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const selected = getSelectedOption();
+      if (!selected) {
+        alert("Please select an answer!");
+        return;
+      }
+
+      if (selected === quizData[currentQ].answer) {
+        score++;
+      }
+
+      currentQ++;
+      if (currentQ < quizData.length) {
+        loadQuestion();
+      } else {
+        document.getElementById("quiz").style.display = "none";
+        document.getElementById("result").textContent = `🎉 You scored ${score} out of ${quizData.length}!`;
+      }
+    });
+  </script>
+</body>
+</html>
